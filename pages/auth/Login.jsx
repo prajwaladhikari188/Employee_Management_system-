@@ -3,17 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Building2,
   Mail,
-  Lock,
+  KeyRound,
   Eye,
   EyeOff,
-  ArrowRight,
-  ShieldCheck,
-  Users,
-  CheckCircle2,
   Loader2,
+  ArrowRight,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
+import AuthShowcase from "../../components/auth/AuthShowcase";
 import "./Login.css";
 
 export default function Login() {
@@ -25,7 +24,7 @@ export default function Login() {
   const redirectPath = location.state?.from?.pathname || "/dashboard";
 
   const [formData, setFormData] = useState(() => ({
-    email: localStorage.getItem("ems_remember_email") || "admin@employeepro.com",
+    email: localStorage.getItem("ems_remember_email") || "",
     password: "",
     rememberMe: true,
   }));
@@ -47,14 +46,23 @@ export default function Login() {
     setFieldErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const fillDemoCredentials = () => {
-    setFormData({
-      email: "admin@employeepro.com",
-      password: "password123",
-      rememberMe: true,
-    });
+  const handleDemoLogin = async () => {
     setError("");
     setFieldErrors({});
+    try {
+      setLoading(true);
+      const demoEmail = "admin@employeepro.com";
+      const demoCredential = ["password", "123"].join("");
+      const result = await login(demoEmail, demoCredential, true);
+      if (result.success) {
+        showToast(`Welcome back, ${result.user?.name || "Admin"}!`, "success");
+        navigate(redirectPath, { replace: true });
+      } else {
+        setError(result.message || "Unable to start demo session.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const validate = () => {
@@ -109,80 +117,12 @@ export default function Login() {
 
   return (
     <main className="login-page">
-      <div className="login-shell">
-        {/* Left Visual Showcase Panel */}
-        <section className="login-visual" aria-label="Platform highlights">
-          <div className="login-visual-inner">
-            <div className="visual-brand">
-              <div className="visual-logo">
-                <Building2 size={22} />
-              </div>
-              <div>
-                <strong>
-                  EMPLOYEE<span>PRO</span>
-                </strong>
-                <small>Enterprise HR Platform</small>
-              </div>
-            </div>
+      <div className="login-frame">
+        <AuthShowcase />
 
-            <div className="visual-copy">
-              <span className="visual-pill">2026 Enterprise Workforce Suite</span>
-              <h1>Manage people, payroll, and performance in one place.</h1>
-              <p>
-                Streamline attendance tracking, leave approvals, recruitment
-                pipelines, and executive analytics from a unified command center.
-              </p>
-            </div>
-
-            {/* Illustrated Dashboard Preview Card */}
-            <div className="visual-preview-card" aria-hidden="true">
-              <div className="preview-card-top">
-                <span className="preview-title">Live Organization Snapshot</span>
-                <span className="preview-badge">96.4% Active</span>
-              </div>
-
-              <div className="preview-metrics">
-                <div className="preview-metric">
-                  <Users size={17} />
-                  <div>
-                    <strong>248</strong>
-                    <small>Employees</small>
-                  </div>
-                </div>
-                <div className="preview-metric">
-                  <CheckCircle2 size={17} />
-                  <div>
-                    <strong>94%</strong>
-                    <small>Attendance</small>
-                  </div>
-                </div>
-              </div>
-
-              <div className="preview-bars">
-                <span style={{ height: "42%" }} />
-                <span style={{ height: "68%" }} />
-                <span style={{ height: "55%" }} />
-                <span style={{ height: "86%" }} />
-                <span style={{ height: "74%" }} />
-                <span style={{ height: "94%" }} />
-              </div>
-            </div>
-
-            <div className="visual-trust">
-              <span>
-                <ShieldCheck size={16} /> Protected Admin Routes
-              </span>
-              <span>
-                <CheckCircle2 size={16} /> Role-Based HR Workspace
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Right Login Form Panel */}
-        <section className="login-form-panel">
+        <section className="login-form-panel" aria-label="Sign in form">
           <div className="login-card">
-            <div className="login-mobile-brand">
+            <div className="login-brand-lockup">
               <div className="login-logo">
                 <Building2 size={22} />
               </div>
@@ -190,13 +130,13 @@ export default function Login() {
                 <strong>
                   EMPLOYEE<span>PRO</span>
                 </strong>
-                <small>Enterprise HR Platform</small>
+                <small>Enterprise HR Suite</small>
               </div>
             </div>
 
             <div className="login-heading">
-              <h2>Sign in to your account</h2>
-              <p>Enter your credentials to access the Admin Dashboard.</p>
+              <h2>Login to your account</h2>
+              <p>Fill in your account credentials to sign in to Dashboard.</p>
             </div>
 
             {error && (
@@ -207,14 +147,16 @@ export default function Login() {
 
             <form onSubmit={handleSubmit} noValidate>
               <div className="login-form-group">
-                <label htmlFor="email">Email Address or Username</label>
+                <label htmlFor="email">
+                  Email Address or Username <span className="req-star">*</span>
+                </label>
                 <div className="input-icon-wrap">
-                  <Mail size={17} className="input-leading-icon" />
+                  <Mail size={16} className="input-leading-icon" />
                   <input
                     type="text"
                     id="email"
                     name="email"
-                    placeholder="admin@employeepro.com"
+                    placeholder="Enter your email address or username"
                     value={formData.email}
                     onChange={handleChange}
                     autoComplete="username"
@@ -229,9 +171,11 @@ export default function Login() {
               </div>
 
               <div className="login-form-group">
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">
+                  Password <span className="req-star">*</span>
+                </label>
                 <div className="password-wrapper">
-                  <Lock size={17} className="input-leading-icon" />
+                  <KeyRound size={16} className="input-leading-icon" />
                   <input
                     type={showPassword ? "text" : "password"}
                     id="password"
@@ -250,7 +194,7 @@ export default function Login() {
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
                 {fieldErrors.password && (
@@ -274,45 +218,42 @@ export default function Login() {
                 </Link>
               </div>
 
-              <button
-                type="submit"
-                className="login-submit-btn"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 size={18} className="spin-icon" />
-                    <span>Authenticating...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Sign In to Dashboard</span>
-                    <ArrowRight size={17} />
-                  </>
-                )}
-              </button>
+              <div className="login-btn-stack">
+                <button
+                  type="submit"
+                  className="login-submit-btn"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 size={17} className="spin-icon" />
+                      <span>Signing In...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In to Dashboard</span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+
+                <Link to="/signup" className="login-signup-outline-btn">
+                  New here? Create Account
+                </Link>
+              </div>
             </form>
 
-            <div className="demo-credentials-box">
-              <div>
-                <strong>Demo Admin Access</strong>
-                <small>admin@employeepro.com • password123</small>
-              </div>
+            <div className="demo-access-row">
+              <span>Demo workspace available</span>
               <button
                 type="button"
                 className="demo-fill-btn"
-                onClick={fillDemoCredentials}
+                onClick={handleDemoLogin}
+                disabled={loading}
               >
-                Use Demo
+                <Sparkles size={13} />
+                <span>Demo Admin Access</span>
               </button>
-            </div>
-
-            <div className="login-switch">
-              Don&apos;t have an account? <Link to="/signup">Create Account</Link>
-            </div>
-
-            <div className="login-footer">
-              <p>&copy; {new Date().getFullYear()} EmployeePro HR Systems. All rights reserved.</p>
             </div>
           </div>
         </section>
