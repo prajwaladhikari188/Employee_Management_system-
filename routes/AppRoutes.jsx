@@ -1,12 +1,13 @@
-import React from "react";
 import {
   createBrowserRouter,
   Navigate,
   RouterProvider,
 } from "react-router-dom";
 
-// Layout
+// Layout & Route Guards
 import MainLayout from "../layout/MainLayout";
+import ProtectedRoute from "./ProtectedRoute";
+import PublicOnlyRoute from "./PublicOnlyRoute";
 
 // Pages
 import Dashboard from "../pages/auth/Dashboard";
@@ -17,6 +18,8 @@ import Departments from "../pages/Departments";
 import Attendance from "../pages/Attendance";
 import LeaveManagement from "../pages/LeaveManagement";
 import Payroll from "../pages/Payroll";
+import Recruitment from "../pages/Recruitment";
+import Performance from "../pages/Performance";
 import Reports from "../pages/Reports";
 import Settings from "../pages/Settings";
 import Login from "../pages/auth/Login";
@@ -24,11 +27,14 @@ import Signup from "../pages/auth/Signup";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import NotFound from "../pages/NotFound";
 
-// Main Application Routes
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <MainLayout />,
+    element: (
+      <ProtectedRoute>
+        <MainLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -75,6 +81,14 @@ const router = createBrowserRouter([
         element: <Payroll />,
       },
       {
+        path: "recruitment",
+        element: <Recruitment />,
+      },
+      {
+        path: "performance",
+        element: <Performance />,
+      },
+      {
         path: "reports",
         element: <Reports />,
       },
@@ -85,18 +99,30 @@ const router = createBrowserRouter([
     ],
   },
 
-  // Authentication Routes
+  // Public Authentication Routes
   {
     path: "/login",
-    element: <Login />,
+    element: (
+      <PublicOnlyRoute>
+        <Login />
+      </PublicOnlyRoute>
+    ),
   },
   {
     path: "/signup",
-    element: <Signup />,
+    element: (
+      <PublicOnlyRoute>
+        <Signup />
+      </PublicOnlyRoute>
+    ),
   },
   {
     path: "/forgot-password",
-    element: <ForgotPassword />,
+    element: (
+      <PublicOnlyRoute>
+        <ForgotPassword />
+      </PublicOnlyRoute>
+    ),
   },
 
   // 404 Not Found Route
@@ -106,7 +132,6 @@ const router = createBrowserRouter([
   },
 ]);
 
-// Application Router Component
 export default function AppRoutes() {
   return <RouterProvider router={router} />;
 }

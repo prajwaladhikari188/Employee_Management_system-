@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Save } from "lucide-react";
 import { useEmployees } from "../context/EmployeeContext";
+import { useToast } from "../context/ToastContext";
+import FileUploader from "../components/Common/FileUploader";
 
 const initialForm = {
+  employeeId: "",
   firstName: "",
   lastName: "",
   email: "",
@@ -13,44 +16,66 @@ const initialForm = {
   joiningDate: "",
   salary: "",
   status: "Active",
+  avatar: "",
+  avatarMeta: null,
+  documents: [],
   address: "",
 };
+
+function buildInitialForm(existingEmployee) {
+  if (!existingEmployee) return initialForm;
+  const nameParts = (existingEmployee.name || "").trim().split(/\s+/);
+  const firstName = existingEmployee.firstName || nameParts[0] || "";
+  const lastName =
+    existingEmployee.lastName || nameParts.slice(1).join(" ") || "";
+
+  return {
+    employeeId: existingEmployee.employeeId || "",
+    firstName,
+    lastName,
+    email: existingEmployee.email || "",
+    phone: existingEmployee.phone || "",
+    department: existingEmployee.department || "",
+    position: existingEmployee.position || "",
+    joiningDate: existingEmployee.joiningDate || "",
+    salary: existingEmployee.salary ?? "",
+    status: existingEmployee.status || "Active",
+    avatar: existingEmployee.avatar || "",
+    avatarMeta: existingEmployee.avatarMeta || null,
+    documents: Array.isArray(existingEmployee.documents)
+      ? existingEmployee.documents
+      : [],
+    address: existingEmployee.address || "",
+  };
+}
 
 export default function AddEmployee() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editId = searchParams.get("id");
   const { addEmployee, updateEmployee, getEmployeeById } = useEmployees();
+  const { showToast } = useToast();
   const existingEmployee = editId ? getEmployeeById(editId) : null;
 
-  const [form, setForm] = useState(initialForm);
-
-  useEffect(() => {
-    if (existingEmployee) {
-      const nameParts = (existingEmployee.name || "").trim().split(/\s+/);
-      const firstName = existingEmployee.firstName || nameParts[0] || "";
-      const lastName =
-        existingEmployee.lastName || nameParts.slice(1).join(" ") || "";
-
-      setForm({
-        firstName,
-        lastName,
-        email: existingEmployee.email || "",
-        phone: existingEmployee.phone || "",
-        department: existingEmployee.department || "",
-        position: existingEmployee.position || "",
-        joiningDate: existingEmployee.joiningDate || "",
-        salary: existingEmployee.salary ?? "",
-        status: existingEmployee.status || "Active",
-        address: existingEmployee.address || "",
-      });
-    } else {
-      setForm(initialForm);
-    }
-  }, [existingEmployee]);
+  const [form, setForm] = useState(() => buildInitialForm(existingEmployee));
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleAvatarChange = (dataUrl, meta) => {
+    setForm((prev) => ({
+      ...prev,
+      avatar: dataUrl,
+      avatarMeta: meta,
+    }));
+  };
+
+  const handleDocumentsChange = (nextDocs) => {
+    setForm((prev) => ({
+      ...prev,
+      documents: nextDocs,
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -64,12 +89,18 @@ export default function AddEmployee() {
 
     if (existingEmployee) {
       updateEmployee(existingEmployee.id, payload);
+      showToast(`${payload.name} updated successfully.`, "success");
     } else {
       addEmployee(payload);
+      showToast(`${payload.name} added to directory.`, "success");
     }
 
     navigate("/employees");
   };
+
+  const initials =
+    `${form.firstName?.[0] || ""}${form.lastName?.[0] || ""}`.toUpperCase() ||
+    "EM";
 
   return (
     <div className="page-container">
@@ -81,13 +112,23 @@ export default function AddEmployee() {
           <h1>{existingEmployee ? "Edit Employee" : "Add New Employee"}</h1>
           <p>
             {existingEmployee
-              ? "Update employee information below."
-              : "Enter employee information below."}
+              ? "Update employee profile, photo, documents, and employment details."
+              : "Onboard a new employee with photo and document uploads."}
           </p>
         </div>
       </div>
 
       <form className="content-card employee-form" onSubmit={handleSubmit}>
+        <h2>Profile Photo</h2>
+        <FileUploader
+          variant="avatar"
+          label="Employee Profile Photo"
+          initials={initials}
+          value={form.avatar}
+          fileMeta={form.avatarMeta}
+          onChange={handleAvatarChange}
+        />
+
         <h2>Personal Information</h2>
 
         <div className="form-grid">
@@ -124,7 +165,7 @@ export default function AddEmployee() {
               value={form.email}
               onChange={handleChange}
               required
-              placeholder="employee@email.com"
+              placeholder="employee@employeepro.com"
             />
           </div>
 
@@ -145,6 +186,17 @@ export default function AddEmployee() {
         <h2>Employment Information</h2>
 
         <div className="form-grid">
+          <div className="form-group">
+            <label htmlFor="employeeId">Employee ID</label>
+            <input
+              id="employeeId"
+              name="employeeId"
+              value={form.employeeId}
+              onChange={handleChange}
+              placeholder="Auto-generated if blank (e.g. EMP-009)"
+            />
+          </div>
+
           <div className="form-group">
             <label htmlFor="department">Department *</label>
             <select
@@ -204,7 +256,7 @@ export default function AddEmployee() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="status">Status</label>
+            <label htmlFor="status">Employment Status</label>
             <select
               id="status"
               name="status"
@@ -230,6 +282,14 @@ export default function AddEmployee() {
           />
         </div>
 
+        <h2>Employee Documents</h2>
+        <FileUploader
+          variant="documents"
+          label="ID Proof, Resume, Offer Letter &amp; Certificates"
+          documents={form.documents}
+          onDocumentsChange={handleDocumentsChange}
+        />
+
         <div className="form-actions">
           <button
             type="button"
@@ -239,7 +299,8 @@ export default function AddEmployee() {
             Cancel
           </button>
           <button type="submit" className="primary-btn">
-            <Save size={17} /> {existingEmployee ? "Update Employee" : "Save Employee"}
+            <Save size={17} />{" "}
+            {existingEmployee ? "Update Employee" : "Save Employee"}
           </button>
         </div>
       </form>

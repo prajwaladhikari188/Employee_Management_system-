@@ -142,5 +142,24 @@ export const dashboardAPI = {
     api.get("/dashboard/activities"),
 };
 
+// File Upload API (for backend multipart storage integration)
+export const uploadAPI = {
+  uploadPhoto: (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post("/uploads/photo", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  uploadDocument: (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post("/uploads/document", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+};
+
 // Export Axios Instance
 export default api;

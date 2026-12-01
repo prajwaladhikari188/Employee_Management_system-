@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import "../../styles/global.css";
 
 export default function Signup() {
   const navigate = useNavigate();
   const { signup } = useAuth();
+  const { showToast } = useToast();
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -69,7 +71,8 @@ export default function Signup() {
       });
 
       if (result.success) {
-        navigate("/dashboard");
+        showToast("Account created! Welcome to EmployeePro.", "success");
+        navigate("/dashboard", { replace: true });
       } else {
         setError(result.message || "Unable to create account. Please try again.");
       }

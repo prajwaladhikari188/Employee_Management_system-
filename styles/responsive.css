@@ -94,7 +94,8 @@
   .search-box,
   .toolbar-controls,
   .toolbar-controls input[type="date"],
-  .toolbar-controls input[type="month"] {
+  .toolbar-controls input[type="month"],
+  .toolbar-controls .attendance-filter-select {
     width: 100%;
   }
 

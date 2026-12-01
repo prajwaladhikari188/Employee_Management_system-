@@ -1,14 +1,11 @@
-
 import {
   createContext,
   useContext,
   useState,
 } from "react";
 
-// Create Authentication Context
 const AuthContext = createContext(null);
 
-// Custom Hook
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -20,62 +17,115 @@ export const useAuth = () => {
   return context;
 };
 
-// Authentication Provider
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const savedUser = localStorage.getItem("ems_user");
-      return savedUser ? JSON.parse(savedUser) : null;
-    } catch {
-      return null;
-    }
-  });
+function readStoredUser() {
+  try {
+    const localUser = localStorage.getItem("ems_user");
+    if (localUser) return JSON.parse(localUser);
+    const sessionUser = sessionStorage.getItem("ems_user");
+    return sessionUser ? JSON.parse(sessionUser) : null;
+  } catch {
+    return null;
+  }
+}
 
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(readStoredUser);
   const [loading, setLoading] = useState(false);
 
-  // Login Function
-  const login = async (email, password) => {
+  const login = async (identifier, password, rememberMe = true) => {
     setLoading(true);
 
     try {
-      if (!email || !password) {
-        throw new Error("Email and password are required.");
+      const cleanIdentifier = identifier?.trim();
+      if (!cleanIdentifier || !password) {
+        throw new Error("Email/username and password are required.");
       }
 
-      // Demo authentication only.
-      // Replace with your backend API authentication.
+      if (password.length < 6) {
+        throw new Error("Password must be at least 6 characters.");
+      }
+
+      // Small delay to show realistic authentication loading feedback.
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
+      const normalized = cleanIdentifier.toLowerCase();
+
+      // Check registered accounts first.
       let matchedUser = null;
       try {
         const registered = JSON.parse(localStorage.getItem("ems_users") || "[]");
         if (Array.isArray(registered)) {
           matchedUser = registered.find(
-            (u) => u.email?.toLowerCase() === email.trim().toLowerCase()
+            (u) =>
+              u.email?.toLowerCase() === normalized ||
+              u.name?.toLowerCase() === normalized
           );
         }
       } catch {
         matchedUser = null;
       }
 
-      if (matchedUser && matchedUser.password !== password) {
-        throw new Error("Invalid email or password.");
+      if (matchedUser) {
+        if (matchedUser.password !== password) {
+          throw new Error("Invalid password. Please check your credentials.");
+        }
+      } else if (
+        (normalized === "admin@employeepro.com" || normalized === "admin") &&
+        password !== "password123"
+      ) {
+        throw new Error(
+          "Invalid password for demo admin. Use password123 or create an account."
+        );
+      } else if (!normalized.includes("@") && normalized !== "admin") {
+        throw new Error(
+          "Enter a valid email address or username (e.g., admin)."
+        );
+      }
+
+      const profileEmail =
+        matchedUser?.email ||
+        (normalized === "admin" ? "admin@employeepro.com" : cleanIdentifier);
+
+      let savedProfile = {};
+      try {
+        const profiles = JSON.parse(
+          localStorage.getItem("ems_user_profiles") || "{}"
+        );
+        savedProfile = profiles[profileEmail.toLowerCase()] || {};
+      } catch {
+        savedProfile = {};
       }
 
       const authenticatedUser = matchedUser
         ? {
             id: matchedUser.id,
-            name: matchedUser.name,
+            name: savedProfile.name || matchedUser.name,
             email: matchedUser.email,
-            role: matchedUser.role,
+            role: savedProfile.role || matchedUser.role,
+            avatar: savedProfile.avatar || "",
+            avatarMeta: savedProfile.avatarMeta || null,
           }
         : {
             id: "admin-001",
-            name: "System Administrator",
-            email: email.trim(),
-            role: "admin",
+            name: savedProfile.name || "System Administrator",
+            email: profileEmail,
+            role: savedProfile.role || "admin",
+            avatar: savedProfile.avatar || "",
+            avatarMeta: savedProfile.avatarMeta || null,
           };
 
       setUser(authenticatedUser);
-      localStorage.setItem("ems_user", JSON.stringify(authenticatedUser));
+
+      localStorage.removeItem("ems_user");
+      sessionStorage.removeItem("ems_user");
+
+      if (rememberMe) {
+        localStorage.setItem("ems_user", JSON.stringify(authenticatedUser));
+        localStorage.setItem("ems_remember_email", cleanIdentifier);
+      } else {
+        sessionStorage.setItem("ems_user", JSON.stringify(authenticatedUser));
+        localStorage.removeItem("ems_remember_email");
+      }
 
       return {
         success: true,
@@ -92,7 +142,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Signup Function
   const signup = async ({ name, email, password, role = "employee" }) => {
     setLoading(true);
 
@@ -157,13 +206,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Logout Function
   const logout = () => {
     setUser(null);
     localStorage.removeItem("ems_user");
+    sessionStorage.removeItem("ems_user");
   };
 
-  // Update User Profile
   const updateProfile = (updatedData) => {
     setUser((previousUser) => {
       if (!previousUser) return null;
@@ -173,10 +221,28 @@ export const AuthProvider = ({ children }) => {
         ...updatedData,
       };
 
-      localStorage.setItem(
-        "ems_user",
-        JSON.stringify(updatedUser)
-      );
+      try {
+        const profiles = JSON.parse(
+          localStorage.getItem("ems_user_profiles") || "{}"
+        );
+        if (updatedUser.email) {
+          profiles[updatedUser.email.toLowerCase()] = {
+            name: updatedUser.name,
+            role: updatedUser.role,
+            avatar: updatedUser.avatar || "",
+            avatarMeta: updatedUser.avatarMeta || null,
+          };
+          localStorage.setItem("ems_user_profiles", JSON.stringify(profiles));
+        }
+      } catch {
+        // Ignore storage write errors.
+      }
+
+      if (localStorage.getItem("ems_user")) {
+        localStorage.setItem("ems_user", JSON.stringify(updatedUser));
+      } else {
+        sessionStorage.setItem("ems_user", JSON.stringify(updatedUser));
+      }
 
       return updatedUser;
     });

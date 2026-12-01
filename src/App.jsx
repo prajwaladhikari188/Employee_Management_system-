@@ -1,14 +1,16 @@
-import React from "react";
 import { AuthProvider } from "../context/AuthContext";
 import { EmployeeProvider } from "../context/EmployeeContext";
+import { ToastProvider } from "../context/ToastContext";
 import AppRoutes from "../routes/AppRoutes";
 
 export default function App() {
   return (
-    <AuthProvider>
-      <EmployeeProvider>
-        <AppRoutes />
-      </EmployeeProvider>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <EmployeeProvider>
+          <AppRoutes />
+        </EmployeeProvider>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
