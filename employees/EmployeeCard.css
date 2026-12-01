@@ -1,0 +1,165 @@
+/* ===== EmployeeCard.css ===== */
+
+.employee-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.employee-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Top section — avatar + status */
+.employee-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.employee-card-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+/* Status badge */
+.employee-card-status {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.employee-card-status.active {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--success);
+}
+
+.employee-card-status.inactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.employee-card-status.on-leave {
+  background: rgba(234, 179, 8, 0.1);
+  color: var(--warning);
+}
+
+/* Content */
+.employee-card-content {
+  padding: 1rem 1.25rem;
+  flex: 1;
+}
+
+.employee-card-content h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.15rem;
+}
+
+.employee-card-position {
+  font-size: 0.84rem;
+  color: var(--primary);
+  font-weight: 500;
+  margin: 0 0 0.9rem;
+}
+
+/* Details grid */
+.employee-card-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.employee-card-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.employee-card-details span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.employee-card-details strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.employee-card-email {
+  color: var(--primary) !important;
+}
+
+/* Actions */
+.employee-card-actions {
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+
+.card-edit-btn,
+.card-delete-btn {
+  flex: 1;
+  padding: 0.7rem;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.card-edit-btn {
+  background: none;
+  color: var(--primary);
+  border-right: 1px solid var(--border);
+}
+
+.card-edit-btn:hover {
+  background: rgba(79, 70, 229, 0.06);
+}
+
+.card-delete-btn {
+  background: none;
+  color: var(--danger);
+}
+
+.card-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.06);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 480px) {
+  .employee-card-details {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-card-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+  }
+}
