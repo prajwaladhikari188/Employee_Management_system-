@@ -13,6 +13,7 @@ import {
   ClipboardCheck,
 } from "lucide-react";
 import { useEmployees } from "../../context/EmployeeContext";
+import { loadDepartments } from "../../utils/departmentsData";
 import AttendanceChart from "../../dashboard/AttendanceChart";
 import PerformanceChart from "../../dashboard/PerformanceChart";
 import RecentActivities from "../../dashboard/RecentActivities";
@@ -38,7 +39,9 @@ export default function Dashboard() {
     return acc;
   }, {});
 
-  const totalDepartments = Object.keys(departmentCounts).length;
+  const totalDepartments = loadDepartments().filter(
+    (d) => (d.status || "Active") === "Active"
+  ).length;
 
   let pendingLeavesCount = 1;
   try {

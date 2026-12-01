@@ -1509,6 +1509,101 @@ table td small {
   white-space: nowrap;
 }
 
+/* Department Management Enhancements */
+.department-card-elevated {
+  transition: var(--transition);
+}
+
+.department-card-elevated:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+
+.dept-lead-line {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px !important;
+}
+
+.dept-lead-line strong {
+  color: var(--text-primary);
+}
+
+.dept-desc-line {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 6px !important;
+  line-height: 1.45;
+}
+
+.dept-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-color);
+  background: var(--primary-light);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.dept-details-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dept-details-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dept-details-summary > div {
+  padding: 12px 14px;
+  border-radius: var(--border-radius);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dept-details-summary span:first-child {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.dept-details-summary strong {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.dept-details-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.dept-roster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dept-roster-header h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .dept-details-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .overview-metrics-row {
     grid-template-columns: 1fr;

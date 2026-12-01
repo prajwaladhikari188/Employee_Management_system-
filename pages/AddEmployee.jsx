@@ -22,6 +22,13 @@ const initialForm = {
   address: "",
 };
 
+const DEPT_NORMALIZE_MAP = {
+  IT: "Information Technology (IT)",
+  HR: "Human Resources (HR)",
+  Finance: "Finance & Accounting",
+  Design: "Research & Development",
+};
+
 function buildInitialForm(existingEmployee) {
   if (!existingEmployee) return initialForm;
   const nameParts = (existingEmployee.name || "").trim().split(/\s+/);
@@ -35,7 +42,10 @@ function buildInitialForm(existingEmployee) {
     lastName,
     email: existingEmployee.email || "",
     phone: existingEmployee.phone || "",
-    department: existingEmployee.department || "",
+    department:
+      DEPT_NORMALIZE_MAP[existingEmployee.department] ||
+      existingEmployee.department ||
+      "",
     position: existingEmployee.position || "",
     joiningDate: existingEmployee.joiningDate || "",
     salary: existingEmployee.salary ?? "",
@@ -207,13 +217,16 @@ export default function AddEmployee() {
               required
             >
               <option value="">Select Department</option>
-              <option value="IT">IT</option>
-              <option value="HR">HR</option>
-              <option value="Finance">Finance</option>
+              <option value="Human Resources (HR)">Human Resources (HR)</option>
+              <option value="Information Technology (IT)">Information Technology (IT)</option>
+              <option value="Finance & Accounting">Finance &amp; Accounting</option>
               <option value="Marketing">Marketing</option>
-              <option value="Design">Design</option>
               <option value="Sales">Sales</option>
               <option value="Operations">Operations</option>
+              <option value="Customer Support">Customer Support</option>
+              <option value="Administration">Administration</option>
+              <option value="Research & Development">Research &amp; Development</option>
+              <option value="Legal & Compliance">Legal &amp; Compliance</option>
             </select>
           </div>
 
